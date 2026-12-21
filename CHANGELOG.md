@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Requires spiritlevel 0.3 and hdmi-hal-async 0.5** (the requirements were `0.2` and
+  `0.4`). The procedures and types spiritlevel-async drives and re-exports are theirs, and
+  through them display-types 0.8: spiritlevel-async builds alongside piaf 0.11 and
+  concordance 0.5.
+- **The `culvert-async` feature requires culvert-async 0.5** (the requirement was `0.4.1`).
+
 ### Internal
+
+- Tests run against culvert 0.5 and maquette 0.2.
 
 - Coverage runs the shared steps in `ashlar-display/.github`, and the ratchet commit is signed.
 - Coverage runs in its own `coverage.yml`.
