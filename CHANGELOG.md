@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Breaking changes
+
+- **Requires spiritlevel 0.3 and hdmi-hal-async 0.5** (the requirements were `0.2` and
+  `0.4`). The procedures and types spiritlevel-async drives and re-exports are theirs, and
+  through them display-types 0.8: spiritlevel-async builds alongside piaf 0.11 and
+  concordance 0.5.
+- **The `culvert-async` feature requires culvert-async 0.5** (the requirement was `0.4.1`).
+
+### Internal
+
+- Tests run against culvert 0.5 and maquette 0.2.
+
+- Coverage runs the shared steps in `ashlar-display/.github`, and the ratchet commit is signed.
+- Coverage runs in its own `coverage.yml`.
+- Release Tag and Publish use the shared workflows from `ashlar-display/.github`. Release
+  Tag waits for CI and coverage; publish runs `ci.yml` itself on the release tag and refuses
+  a git dependency. Releases verify with `gh attestation verify` as before.
+- **Release Prep calls the shared workflow in `ashlar-display/.github`** (pinned to v1.0.0),
+  which the crates keep in one place. Besides `cargo semver-checks`, it finds breaking changes
+  that the check cannot see: a public dependency whose requirement no longer accepts a release
+  the last one accepted, and a `### Breaking changes` heading under `[Unreleased]`; either one
+  makes the release at least minor. A requested minor bump is no longer refused for a breaking
+  change, and the checkout keeps no git credentials while the crate builds.
+
 ## [0.1.0] - 2026-11-25
 
 ### Added
