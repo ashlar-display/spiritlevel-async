@@ -73,3 +73,14 @@ crate for the bare targets (`thumbv7em-none-eabi`, `x86_64-unknown-uefi` and
 the bare-target builds without default features on the MSRV (Rust 1.85), and measures line
 coverage with the adapter included; it fails if coverage drops more than 0.1 percentage
 points below the baseline in `.coverage-baseline`. The commands are in [setup](setup.md).
+
+## Mutation testing
+
+Coverage shows which lines the tests run; mutation testing shows whether they would notice
+those lines being wrong. [`cargo-mutants`](https://mutants.rs) makes one small change at a
+time and runs the tests again: a change no test fails on is a missed mutant.
+
+On a pull request CI tests the mutants in the changed lines and fails on a miss. Weekly, and
+by hand, it tests all of them and keeps the misses in one issue labelled `mutants`. A mutant
+that no test can catch is excluded in `.cargo/mutants.toml`, with the reason, and listed in
+`.cargo/mutants-excluded.txt`.
