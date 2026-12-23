@@ -1,17 +1,19 @@
 //! [`TmdsScdc`] for culvert-async's SCDC client (the `culvert-async` feature).
 //!
-//! Implemented for `culvert_async::Scdc<T>` itself and for a mutable borrow of it, over any
-//! async `ScdcTransport`. Errors are culvert's, wrapped in spiritlevel's [`CulvertError`] so
-//! that they carry a [`DdcErrorKind`](crate::DdcErrorKind), the same type spiritlevel's
-//! sync adapter returns.
+//! [`TmdsScdc`] is implemented for `culvert_async::Scdc<T>` itself and for a mutable borrow
+//! of it, over any async `ScdcTransport`; the twin, [`SendTmdsScdc`], for culvert-async's
+//! `SendScdc<T>` and a borrow of it, over a `SendScdcTransport`. Errors are culvert's,
+//! wrapped in spiritlevel's [`CulvertError`] so that they carry a
+//! [`DdcErrorKind`](crate::DdcErrorKind), the same type spiritlevel's sync adapter returns.
 
 use culvert_async::{
     ClearableUpdateFlags, FfeLevels, FrlConfig, FrlRate, ReadModifyWriteError, Scdc, ScdcTransport,
-    TmdsConfig,
+    SendScdc, SendScdcTransport, TmdsConfig,
 };
 
 use crate::{
-    CulvertError, ScramblingStatus, SinkTmdsConfig, TmdsConfigReading, TmdsScdc, UpdateError,
+    CulvertError, ScramblingStatus, SendTmdsScdc, SinkTmdsConfig, TmdsConfigReading, TmdsScdc,
+    UpdateError,
 };
 
 fn config(config: SinkTmdsConfig) -> TmdsConfig {
@@ -148,6 +150,89 @@ impl<T: ScdcTransport> TmdsScdc for &mut Scdc<T> {
     }
 }
 
+/// culvert-async's client for code bounded by [`SendTmdsScdc`], which takes no `Scdc<T>`.
+/// With culvert-async's `plumbob-async` feature, which this crate does not enable,
+/// `SendScdc<T>` is also plumbob-async's `SendScdcClient`, so one client serves FRL training
+/// and TMDS bring-up there. Each method is `Scdc<T>`'s [`TmdsScdc`] one.
+impl<T: SendScdcTransport> SendTmdsScdc for SendScdc<T> {
+    type Error = CulvertError<T::Error>;
+
+    async fn write_tmds_config(&mut self, sink: SinkTmdsConfig) -> Result<(), Self::Error> {
+        TmdsScdc::write_tmds_config(self.scdc_mut(), sink).await
+    }
+
+    async fn update_tmds_config(
+        &mut self,
+        sink: SinkTmdsConfig,
+    ) -> Result<(), UpdateError<Self::Error>> {
+        TmdsScdc::update_tmds_config(self.scdc_mut(), sink).await
+    }
+
+    async fn read_tmds_config(&mut self) -> Result<TmdsConfigReading, Self::Error> {
+        TmdsScdc::read_tmds_config(self.scdc_mut()).await
+    }
+
+    async fn read_scrambling_status(&mut self) -> Result<ScramblingStatus, Self::Error> {
+        TmdsScdc::read_scrambling_status(self.scdc_mut()).await
+    }
+
+    async fn read_sink_version(&mut self) -> Result<u8, Self::Error> {
+        TmdsScdc::read_sink_version(self.scdc_mut()).await
+    }
+
+    async fn write_source_version(&mut self, version: u8) -> Result<(), Self::Error> {
+        TmdsScdc::write_source_version(self.scdc_mut(), version).await
+    }
+
+    async fn clear_frl_rate(&mut self) -> Result<(), Self::Error> {
+        TmdsScdc::clear_frl_rate(self.scdc_mut()).await
+    }
+
+    async fn clear_flt_update(&mut self) -> Result<bool, UpdateError<Self::Error>> {
+        TmdsScdc::clear_flt_update(self.scdc_mut()).await
+    }
+}
+
+/// The `Send` client lent to the driver, as `&mut Scdc<T>` lends the plain one.
+impl<T: SendScdcTransport> SendTmdsScdc for &mut SendScdc<T> {
+    type Error = CulvertError<T::Error>;
+
+    async fn write_tmds_config(&mut self, sink: SinkTmdsConfig) -> Result<(), Self::Error> {
+        SendTmdsScdc::write_tmds_config(&mut **self, sink).await
+    }
+
+    async fn update_tmds_config(
+        &mut self,
+        sink: SinkTmdsConfig,
+    ) -> Result<(), UpdateError<Self::Error>> {
+        SendTmdsScdc::update_tmds_config(&mut **self, sink).await
+    }
+
+    async fn read_tmds_config(&mut self) -> Result<TmdsConfigReading, Self::Error> {
+        SendTmdsScdc::read_tmds_config(&mut **self).await
+    }
+
+    async fn read_scrambling_status(&mut self) -> Result<ScramblingStatus, Self::Error> {
+        SendTmdsScdc::read_scrambling_status(&mut **self).await
+    }
+
+    async fn read_sink_version(&mut self) -> Result<u8, Self::Error> {
+        SendTmdsScdc::read_sink_version(&mut **self).await
+    }
+
+    async fn write_source_version(&mut self, version: u8) -> Result<(), Self::Error> {
+        SendTmdsScdc::write_source_version(&mut **self, version).await
+    }
+
+    async fn clear_frl_rate(&mut self) -> Result<(), Self::Error> {
+        SendTmdsScdc::clear_frl_rate(&mut **self).await
+    }
+
+    async fn clear_flt_update(&mut self) -> Result<bool, UpdateError<Self::Error>> {
+        SendTmdsScdc::clear_flt_update(&mut **self).await
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use core::future::Future;
@@ -203,6 +288,8 @@ mod tests {
         regs: [u8; 0x40],
         transfers: AtomicU32,
         fail_from: u32,
+        /// Every `Source_Version` written, the latest in the low byte.
+        source_versions: u32,
     }
 
     impl Sink {
@@ -211,6 +298,7 @@ mod tests {
                 regs: [0; 0x40],
                 transfers: AtomicU32::new(0),
                 fail_from: u32::MAX,
+                source_versions: 0,
             }
         }
 
@@ -232,6 +320,9 @@ mod tests {
 
         async fn write(&mut self, reg: u8, value: u8) -> Result<(), DdcErrorKind> {
             self.transfer()?;
+            if reg == SOURCE_VERSION {
+                self.source_versions = (self.source_versions << 8) | u32::from(value);
+            }
             if reg == UPDATE_0 {
                 self.regs[usize::from(UPDATE_0)] &= !value;
             } else {
@@ -262,7 +353,8 @@ mod tests {
     /// Every method through `scdc`, with what each returns.
     fn exercise<S: TmdsScdc<Error = CulvertError<DdcErrorKind>>>(scdc: &mut S) {
         assert_eq!(ready(scdc.read_sink_version()).unwrap(), 1);
-        ready(scdc.write_source_version(1)).unwrap();
+        ready(scdc.write_source_version(2)).unwrap();
+        ready(scdc.write_source_version(3)).unwrap();
         ready(scdc.clear_frl_rate()).unwrap();
         assert!(
             ready(scdc.clear_flt_update()).unwrap(),
@@ -270,18 +362,35 @@ mod tests {
         );
         assert!(!ready(scdc.clear_flt_update()).unwrap(), "and is now clear");
 
-        ready(scdc.update_tmds_config(SinkTmdsConfig::new(true, true))).unwrap();
-        let read = ready(scdc.read_tmds_config()).unwrap();
-        assert_eq!(read.config, SinkTmdsConfig::new(true, true));
         let both = TmdsConfig {
             scrambling_enable: true,
             high_tmds_clock_ratio: true,
         };
+        ready(scdc.update_tmds_config(SinkTmdsConfig::new(true, true))).unwrap();
         assert_eq!(
-            read.raw,
+            ready(scdc.read_tmds_config()).unwrap().raw,
             codec::update_tmds_config_byte(TMDS_CONFIG_OTHER_BITS, both),
             "the other bits kept, the byte reported"
         );
+
+        // Two different settings through each method, so neither can pass a fixed one.
+        for (scrambling, ratio) in [(true, false), (false, true)] {
+            let config = SinkTmdsConfig::new(scrambling, ratio);
+            let bits = TmdsConfig {
+                scrambling_enable: scrambling,
+                high_tmds_clock_ratio: ratio,
+            };
+
+            ready(scdc.write_tmds_config(config)).unwrap();
+            let read = ready(scdc.read_tmds_config()).unwrap();
+            assert_eq!(read.config, config);
+            assert_eq!(read.raw, codec::encode_tmds_config(bits), "written whole");
+
+            // Reset first, so the update has a change to make.
+            ready(scdc.write_tmds_config(SinkTmdsConfig::new(false, false))).unwrap();
+            ready(scdc.update_tmds_config(config)).unwrap();
+            assert_eq!(ready(scdc.read_tmds_config()).unwrap().config, config);
+        }
         let status = ready(scdc.read_scrambling_status()).unwrap();
         assert_eq!(
             status.set,
@@ -297,7 +406,10 @@ mod tests {
             scrambling_enable: false,
             high_tmds_clock_ratio: false,
         };
-        assert_eq!(sink.regs[usize::from(SOURCE_VERSION)], 1, "Source_Version");
+        assert_eq!(
+            sink.source_versions, 0x0203,
+            "both Source_Versions, in order"
+        );
         assert_eq!(sink.regs[usize::from(CONFIG_1)], 0, "Config_1 cleared");
         assert_eq!(
             sink.regs[usize::from(UPDATE_0)],
@@ -324,6 +436,49 @@ mod tests {
         let mut borrowed = &mut scdc;
         exercise(&mut borrowed);
         assert_exercised(&scdc.into_transport());
+    }
+
+    #[test]
+    fn the_send_client_forwards_every_call() {
+        let mut scdc = SendScdc::new(Scdc::new(sink()));
+        exercise(&mut scdc);
+        assert_exercised(&scdc.into_scdc().into_transport());
+    }
+
+    #[test]
+    fn a_borrowed_send_client_forwards_every_call() {
+        let mut scdc = SendScdc::new(Scdc::new(sink()));
+        let mut borrowed = &mut scdc;
+        exercise(&mut borrowed);
+        assert_exercised(&scdc.into_scdc().into_transport());
+    }
+
+    /// Every method through `scdc` returns the transport's error.
+    fn every_method_fails<S: TmdsScdc<Error = CulvertError<DdcErrorKind>>>(scdc: &mut S) {
+        let sink = SinkTmdsConfig::new(true, true);
+        let nack = |e: CulvertError<DdcErrorKind>| e.kind() == NACK;
+        let read_failed = |e| matches!(e, UpdateError::Read(e) if nack(e));
+        assert!(ready(scdc.write_tmds_config(sink)).is_err_and(nack));
+        assert!(ready(scdc.update_tmds_config(sink)).is_err_and(read_failed));
+        assert!(ready(scdc.read_tmds_config()).is_err_and(nack));
+        assert!(ready(scdc.read_scrambling_status()).is_err_and(nack));
+        assert!(ready(scdc.read_sink_version()).is_err_and(nack));
+        assert!(ready(scdc.write_source_version(1)).is_err_and(nack));
+        assert!(ready(scdc.clear_frl_rate()).is_err_and(nack));
+        assert!(ready(scdc.clear_flt_update()).is_err_and(read_failed));
+    }
+
+    #[test]
+    fn every_client_returns_transport_errors() {
+        let failing = || {
+            let mut sink = Sink::new();
+            sink.fail_from = 0;
+            Scdc::new(sink)
+        };
+        every_method_fails(&mut failing());
+        every_method_fails(&mut &mut failing());
+        every_method_fails(&mut SendScdc::new(failing()));
+        every_method_fails(&mut &mut SendScdc::new(failing()));
     }
 
     #[test]

@@ -28,10 +28,12 @@
 //!
 //! # Features
 //!
-//! - **`display-types`** (default) — spiritlevel's `From` conversions from display-types'
-//!   `HdmiForumSinkCap` into the sink facts.
+//! - **`display-types`** (default) — spiritlevel's sink facts from display-types'
+//!   `HdmiForumSinkCap`: `SinkTmdsFacts::from_hdmi_forum` for the sink's two HDMI Forum
+//!   blocks, with `ForumBlocks` for a sink that has both, and `From` conversions for one.
 //! - **`culvert-async`** — [`TmdsScdc`] for culvert-async's client `Scdc<T>` and a borrow
-//!   of it, with errors in spiritlevel's `CulvertError`.
+//!   of it, and [`SendTmdsScdc`] for its `SendScdc<T>` and a borrow of it, with errors in
+//!   spiritlevel's `CulvertError`.
 
 #![no_std]
 #![cfg_attr(docsrs, feature(doc_cfg))]
@@ -81,9 +83,9 @@ pub use spiritlevel::{
 };
 
 // The sink capabilities the sink facts convert from, re-exported from display-types
-// through spiritlevel.
+// through spiritlevel, and the rule for a sink that has both HDMI Forum blocks.
 #[cfg(feature = "display-types")]
-pub use spiritlevel::HdmiForumSinkCap;
+pub use spiritlevel::{ForumBlocks, HdmiForumSinkCap};
 
 // The hdmi-hal-async traits and types the driver's signatures use, re-exported so that
 // callers and implementations name the same versions this crate does: the cancel flag,
@@ -100,7 +102,9 @@ pub use hdmi_hal_async::{ColorBitDepth, ColorFormat};
 // culvert-async's client, its errors and the transports it runs over, re-exported for the
 // adapter's users.
 #[cfg(feature = "culvert-async")]
-pub use culvert_async::{ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdcTransport};
+pub use culvert_async::{
+    ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdc, SendScdcTransport,
+};
 // The error of culvert's client as the SCDC trait reports it, re-exported from spiritlevel
 // so that the sync and async adapters return the same type.
 #[cfg(feature = "culvert-async")]

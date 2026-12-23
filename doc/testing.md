@@ -37,7 +37,8 @@ Over a register-level async `ScdcTransport`:
   `ScramblingStatus::raw`.
 - **Errors:** a transport error's kind passes through `CulvertError`, and a failed read or
   write of a read-modify-write is told apart.
-- **`&mut Scdc<T>`** forwards every call to the client.
+- **`&mut Scdc<T>`** forwards every call to the client, as do `SendScdc<T>` and
+  `&mut SendScdc<T>`. Every method of all four returns the transport's error.
 
 ## `Send` futures (`tests/send.rs`)
 
@@ -46,7 +47,8 @@ each procedure, plain and with events, through a function that requires `Send`, 
 compiles only if every procedure could run on a multi-threaded executor. The clock and the
 cancel flag are `Send` but not `Sync`, so a change that made the driver hold them through a
 shared reference fails to compile. With `culvert-async`, the same holds for `Scdc<T>` and
-`&mut Scdc<T>` over a `SendScdcTransport`.
+`&mut Scdc<T>` over a `SendScdcTransport`, and `SendScdc<T>` and `&mut SendScdc<T>` pass as
+a `SendTmdsScdc`.
 
 ## Sync and async agree (`tests/simulated_sink.rs`, `culvert-async` feature)
 
@@ -73,3 +75,14 @@ crate for the bare targets (`thumbv7em-none-eabi`, `x86_64-unknown-uefi` and
 the bare-target builds without default features on the MSRV (Rust 1.85), and measures line
 coverage with the adapter included; it fails if coverage drops more than 0.1 percentage
 points below the baseline in `.coverage-baseline`. The commands are in [setup](setup.md).
+
+## Mutation testing
+
+Coverage shows which lines the tests run; mutation testing shows whether they would notice
+those lines being wrong. [`cargo-mutants`](https://mutants.rs) makes one small change at a
+time and runs the tests again: a change no test fails on is a missed mutant.
+
+On a pull request CI tests the mutants in the changed lines and fails on a miss. Weekly, and
+by hand, it tests all of them and keeps the misses in one issue labelled `mutants`. A mutant
+that no test can catch is excluded in `.cargo/mutants.toml`, with the reason, and listed in
+`.cargo/mutants-excluded.txt`.
