@@ -288,6 +288,8 @@ mod tests {
         regs: [u8; 0x40],
         transfers: AtomicU32,
         fail_from: u32,
+        /// Every `Source_Version` written, the latest in the low byte.
+        source_versions: u32,
     }
 
     impl Sink {
@@ -296,6 +298,7 @@ mod tests {
                 regs: [0; 0x40],
                 transfers: AtomicU32::new(0),
                 fail_from: u32::MAX,
+                source_versions: 0,
             }
         }
 
@@ -317,6 +320,9 @@ mod tests {
 
         async fn write(&mut self, reg: u8, value: u8) -> Result<(), DdcErrorKind> {
             self.transfer()?;
+            if reg == SOURCE_VERSION {
+                self.source_versions = (self.source_versions << 8) | u32::from(value);
+            }
             if reg == UPDATE_0 {
                 self.regs[usize::from(UPDATE_0)] &= !value;
             } else {
@@ -347,7 +353,8 @@ mod tests {
     /// Every method through `scdc`, with what each returns.
     fn exercise<S: TmdsScdc<Error = CulvertError<DdcErrorKind>>>(scdc: &mut S) {
         assert_eq!(ready(scdc.read_sink_version()).unwrap(), 1);
-        ready(scdc.write_source_version(1)).unwrap();
+        ready(scdc.write_source_version(2)).unwrap();
+        ready(scdc.write_source_version(3)).unwrap();
         ready(scdc.clear_frl_rate()).unwrap();
         assert!(
             ready(scdc.clear_flt_update()).unwrap(),
@@ -355,18 +362,35 @@ mod tests {
         );
         assert!(!ready(scdc.clear_flt_update()).unwrap(), "and is now clear");
 
-        ready(scdc.update_tmds_config(SinkTmdsConfig::new(true, true))).unwrap();
-        let read = ready(scdc.read_tmds_config()).unwrap();
-        assert_eq!(read.config, SinkTmdsConfig::new(true, true));
         let both = TmdsConfig {
             scrambling_enable: true,
             high_tmds_clock_ratio: true,
         };
+        ready(scdc.update_tmds_config(SinkTmdsConfig::new(true, true))).unwrap();
         assert_eq!(
-            read.raw,
+            ready(scdc.read_tmds_config()).unwrap().raw,
             codec::update_tmds_config_byte(TMDS_CONFIG_OTHER_BITS, both),
             "the other bits kept, the byte reported"
         );
+
+        // Two different settings through each method, so neither can pass a fixed one.
+        for (scrambling, ratio) in [(true, false), (false, true)] {
+            let config = SinkTmdsConfig::new(scrambling, ratio);
+            let bits = TmdsConfig {
+                scrambling_enable: scrambling,
+                high_tmds_clock_ratio: ratio,
+            };
+
+            ready(scdc.write_tmds_config(config)).unwrap();
+            let read = ready(scdc.read_tmds_config()).unwrap();
+            assert_eq!(read.config, config);
+            assert_eq!(read.raw, codec::encode_tmds_config(bits), "written whole");
+
+            // Reset first, so the update has a change to make.
+            ready(scdc.write_tmds_config(SinkTmdsConfig::new(false, false))).unwrap();
+            ready(scdc.update_tmds_config(config)).unwrap();
+            assert_eq!(ready(scdc.read_tmds_config()).unwrap().config, config);
+        }
         let status = ready(scdc.read_scrambling_status()).unwrap();
         assert_eq!(
             status.set,
@@ -382,7 +406,10 @@ mod tests {
             scrambling_enable: false,
             high_tmds_clock_ratio: false,
         };
-        assert_eq!(sink.regs[usize::from(SOURCE_VERSION)], 1, "Source_Version");
+        assert_eq!(
+            sink.source_versions, 0x0203,
+            "both Source_Versions, in order"
+        );
         assert_eq!(sink.regs[usize::from(CONFIG_1)], 0, "Config_1 cleared");
         assert_eq!(
             sink.regs[usize::from(UPDATE_0)],
