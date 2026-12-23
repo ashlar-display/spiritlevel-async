@@ -469,14 +469,16 @@ mod tests {
     }
 
     #[test]
-    fn the_send_client_returns_transport_errors() {
+    fn every_client_returns_transport_errors() {
         let failing = || {
             let mut sink = Sink::new();
             sink.fail_from = 0;
-            SendScdc::new(Scdc::new(sink))
+            Scdc::new(sink)
         };
         every_method_fails(&mut failing());
         every_method_fails(&mut &mut failing());
+        every_method_fails(&mut SendScdc::new(failing()));
+        every_method_fails(&mut &mut SendScdc::new(failing()));
     }
 
     #[test]

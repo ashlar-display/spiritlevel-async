@@ -38,7 +38,7 @@ Over a register-level async `ScdcTransport`:
 - **Errors:** a transport error's kind passes through `CulvertError`, and a failed read or
   write of a read-modify-write is told apart.
 - **`&mut Scdc<T>`** forwards every call to the client, as do `SendScdc<T>` and
-  `&mut SendScdc<T>`, which also return the transport's error from every method.
+  `&mut SendScdc<T>`. Every method of all four returns the transport's error.
 
 ## `Send` futures (`tests/send.rs`)
 
