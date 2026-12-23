@@ -4,15 +4,6 @@ What comes next for `spiritlevel-async`. The procedures and their settings follo
 spiritlevel: each change there reaches this crate in its next release. The changelog is the
 record of what shipped.
 
-## Planned
-
-- **`SendTmdsScdc` for culvert-async's `SendScdc<T>`,** the wrapper culvert-async plans
-  around its client for code bounded by a `Send` twin, once culvert-async releases it: one
-  client type for FRL training and TMDS bring-up in code bounded by the twins. Additive, with
-  the culvert-async requirement raised to that release. Until then, code bounded by
-  `SendTmdsScdc` uses a local forwarding wrapper ([architecture](architecture.md), "The
-  culvert-async adapter").
-
 ## Under consideration
 
 - **Return-type notation instead of the `Send` twins.** Once callers can bound the plain

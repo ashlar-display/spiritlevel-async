@@ -37,7 +37,8 @@ Over a register-level async `ScdcTransport`:
   `ScramblingStatus::raw`.
 - **Errors:** a transport error's kind passes through `CulvertError`, and a failed read or
   write of a read-modify-write is told apart.
-- **`&mut Scdc<T>`** forwards every call to the client.
+- **`&mut Scdc<T>`** forwards every call to the client, as do `SendScdc<T>` and
+  `&mut SendScdc<T>`, which also return the transport's error from every method.
 
 ## `Send` futures (`tests/send.rs`)
 
@@ -46,7 +47,8 @@ each procedure, plain and with events, through a function that requires `Send`, 
 compiles only if every procedure could run on a multi-threaded executor. The clock and the
 cancel flag are `Send` but not `Sync`, so a change that made the driver hold them through a
 shared reference fails to compile. With `culvert-async`, the same holds for `Scdc<T>` and
-`&mut Scdc<T>` over a `SendScdcTransport`.
+`&mut Scdc<T>` over a `SendScdcTransport`, and `SendScdc<T>` and `&mut SendScdc<T>` pass as
+a `SendTmdsScdc`.
 
 ## Sync and async agree (`tests/simulated_sink.rs`, `culvert-async` feature)
 

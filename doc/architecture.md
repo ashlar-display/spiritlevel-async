@@ -303,14 +303,12 @@ The compile-time test covers both.
 
 **Code bounded by `S: SendTmdsScdc`** (an orchestrator generic over its SCDC
 implementation, for example) accepts no plain `TmdsScdc` such as `Scdc<T>`, so it needs a
-client type that implements the twin. That type is culvert-async's to define, not this
-crate's: one wrapper around its client is to serve FRL training (plumbob-async's
-`SendScdcClient`) and TMDS bring-up alike, and two crates each defining their own would give
-a caller two types for one client, of which no value implements both twins. culvert-async
-plans that wrapper (`SendScdc<T>`, see its roadmap); once it ships, this crate implements
-`SendTmdsScdc` for it, an additive release. Until then, such code wraps the client in a
-local type that implements `SendTmdsScdc` over a `SendScdcTransport` by forwarding each
-method to `Scdc<T>`'s implementation.
+client type that implements the twin. That type is culvert-async's `SendScdc<T>`, not one
+of this crate's: one wrapper around its client serves FRL training (plumbob-async's
+`SendScdcClient`) and TMDS bring-up alike, where two crates each defining their own would
+give a caller two types for one client, of which no value implements both twins. This
+crate implements `SendTmdsScdc` for `SendScdc<T>` and `&mut SendScdc<T>`, over a
+`SendScdcTransport`, each method `Scdc<T>`'s.
 
 ---
 
