@@ -81,9 +81,9 @@ pub use spiritlevel::{
 };
 
 // The sink capabilities the sink facts convert from, re-exported from display-types
-// through spiritlevel.
+// through spiritlevel, and the rule for a sink that has both HDMI Forum blocks.
 #[cfg(feature = "display-types")]
-pub use spiritlevel::HdmiForumSinkCap;
+pub use spiritlevel::{ForumBlocks, HdmiForumSinkCap};
 
 // The hdmi-hal-async traits and types the driver's signatures use, re-exported so that
 // callers and implementations name the same versions this crate does: the cancel flag,
