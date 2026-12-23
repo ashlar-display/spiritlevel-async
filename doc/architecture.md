@@ -85,8 +85,10 @@ culvert, which spiritlevel's `culvert` feature uses too.
   signatures use, re-exported here.
 - **hdmi-hal-async** (always): the async `TmdsPhy`, `Delay` and their `Send` twins, the
   `Clock`, the cancel flag and the DDC error classification.
-- **`display-types`** (default): spiritlevel's `From` conversions from display-types'
-  `HdmiForumSinkCap` into the sink facts.
+- **`display-types`** (default): spiritlevel's sink facts from display-types'
+  `HdmiForumSinkCap` (`SinkTmdsFacts::from_hdmi_forum` and `from_hdmi_forum_with` for the
+  sink's two HDMI Forum blocks, `From` conversions for one). What they decide, and the
+  `ForumBlocks` setting, are described in spiritlevel's architecture document.
 - **`culvert-async`**: the adapter ("The culvert-async adapter"). It turns on
   spiritlevel's `culvert` feature for `CulvertError`, so the sync and async adapters return
   the same error type; culvert-async depends on culvert itself, so this adds no crate to the
@@ -379,7 +381,7 @@ pub use spiritlevel::{
     TmdsConfigSkip, TmdsEvent, TmdsEventKind, TmdsStep,
 };
 #[cfg(feature = "display-types")]
-pub use spiritlevel::HdmiForumSinkCap;
+pub use spiritlevel::{ForumBlocks, HdmiForumSinkCap};
 
 pub use hdmi_hal_async::cancel::{Cancel, NoCancel};
 pub use hdmi_hal_async::ddc::{DdcError, DdcErrorKind, NoAcknowledgeSource};

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `ForumBlocks`, re-exported from spiritlevel, and with it the sink facts from both HDMI
+  Forum blocks (feature `display-types`): `SinkTmdsFacts::from_hdmi_forum(hf_scdb, hf_vsdb)`
+  and `from_hdmi_forum_with`. A sink may declare its capabilities in either block, so
+  `SinkTmdsFacts::from` on the HF-SCDB alone reports no SCDC for a sink with only an
+  HF-VSDB.
+
 ### Internal
 
 - Mutation testing (cargo-mutants) runs the shared workflow in `ashlar-display/.github`: on
