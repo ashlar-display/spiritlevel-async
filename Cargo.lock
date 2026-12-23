@@ -74,7 +74,7 @@ dependencies = [
 [[package]]
 name = "spiritlevel"
 version = "0.3.0"
-source = "git+https://github.com/ashlar-display/spiritlevel?rev=78d7d0a41cb8d67b178996c8c94567b529618075#78d7d0a41cb8d67b178996c8c94567b529618075"
+source = "git+https://github.com/ashlar-display/spiritlevel?rev=12b6167390bef50ffae8fbf2464093ae36eb48e7#12b6167390bef50ffae8fbf2464093ae36eb48e7"
 dependencies = [
  "culvert",
  "display-types",

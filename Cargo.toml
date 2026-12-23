@@ -19,7 +19,7 @@ include = ["src/**", "doc/**", "README.md", "CHANGELOG.md", "LICENSE"]
 [patch.crates-io]
 culvert = { git = "https://github.com/ashlar-display/culvert", rev = "6437384faa2e3f7e5f9766600970d74c59293e0e" }
 culvert-async = { git = "https://github.com/ashlar-display/culvert-async", rev = "ccf31b1d149088f5e260856b9b8b87d58485c61e" }
-spiritlevel = { git = "https://github.com/ashlar-display/spiritlevel", rev = "78d7d0a41cb8d67b178996c8c94567b529618075" }
+spiritlevel = { git = "https://github.com/ashlar-display/spiritlevel", rev = "12b6167390bef50ffae8fbf2464093ae36eb48e7" }
 
 [package.metadata.docs.rs]
 all-features = true
