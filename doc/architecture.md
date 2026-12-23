@@ -36,7 +36,7 @@ The crate suits cooperative async runtimes on embedded targets (embassy) and OS 
   each in a plain and a `_with_events` form.
 - **The culvert-async adapter** (`culvert-async` feature): `TmdsScdc` for
   [culvert-async](https://github.com/ashlar-display/culvert-async)'s SCDC client and for a
-  borrow of it.
+  borrow of it, and `SendTmdsScdc` for its `SendScdc` and a borrow of it.
 - **Re-exports** of spiritlevel's link parameters, settings, outcomes and events, and of the
   hdmi-hal-async traits and types the API uses, so a caller has one import path.
 
@@ -392,7 +392,9 @@ pub use hdmi_hal_async::{ColorBitDepth, ColorFormat};
 #[cfg(feature = "culvert-async")]
 pub use spiritlevel::CulvertError;
 #[cfg(feature = "culvert-async")]
-pub use culvert_async::{ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdcTransport};
+pub use culvert_async::{
+    ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdc, SendScdcTransport,
+};
 ```
 
 A test names each through the crate root, so a re-export that goes missing fails to
