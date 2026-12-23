@@ -28,8 +28,9 @@
 //!
 //! # Features
 //!
-//! - **`display-types`** (default) — spiritlevel's `From` conversions from display-types'
-//!   `HdmiForumSinkCap` into the sink facts.
+//! - **`display-types`** (default) — spiritlevel's sink facts from display-types'
+//!   `HdmiForumSinkCap`: `SinkTmdsFacts::from_hdmi_forum` for the sink's two HDMI Forum
+//!   blocks, with `ForumBlocks` for a sink that has both, and `From` conversions for one.
 //! - **`culvert-async`** — [`TmdsScdc`] for culvert-async's client `Scdc<T>` and a borrow
 //!   of it, with errors in spiritlevel's `CulvertError`.
 

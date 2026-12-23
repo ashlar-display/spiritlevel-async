@@ -290,7 +290,7 @@ type that implements `SendTmdsScdc` by forwarding to `Scdc<T>`.
 
 | Feature | Default | Description |
 |---------|---------|-------------|
-| `display-types` | yes | spiritlevel's `From` conversions from display-types' `HdmiForumSinkCap` into the sink facts |
+| `display-types` | yes | spiritlevel's sink facts from display-types' `HdmiForumSinkCap`: `SinkTmdsFacts::from_hdmi_forum` for the sink's two HDMI Forum blocks (pass both: a sink may declare its capabilities in either), with `ForumBlocks` for a sink that has both, and `From` conversions for one |
 | `culvert-async` | no | `TmdsScdc` for [culvert-async](https://github.com/ashlar-display/culvert-async)'s client and a borrow of it, and culvert-async's types re-exported |
 
 ## `no_std` builds
