@@ -17,8 +17,7 @@ checksum = "790eea4361631c5e7d22598ecd5723ff611904e3344ce8720784c93e3d83d40b"
 [[package]]
 name = "culvert"
 version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "58661dd3c4c916ea4bcf33a6af9943d805a3aa13468e0a3624e8e91d777c777f"
+source = "git+https://github.com/ashlar-display/culvert?rev=6437384faa2e3f7e5f9766600970d74c59293e0e#6437384faa2e3f7e5f9766600970d74c59293e0e"
 dependencies = [
  "display-types",
  "hdmi-hal",
@@ -27,8 +26,7 @@ dependencies = [
 [[package]]
 name = "culvert-async"
 version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f8dce42e6a9ee0bfa3fba6037a6ac51e10c275a146015b54a76fb21349f4a595"
+source = "git+https://github.com/ashlar-display/culvert-async?rev=ccf31b1d149088f5e260856b9b8b87d58485c61e#ccf31b1d149088f5e260856b9b8b87d58485c61e"
 dependencies = [
  "culvert",
  "hdmi-hal-async",
@@ -76,8 +74,7 @@ dependencies = [
 [[package]]
 name = "spiritlevel"
 version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c761c1e19a739dc75914f51fad425754bc46eddf959bc019bd5c63736c959a6c"
+source = "git+https://github.com/ashlar-display/spiritlevel?rev=78d7d0a41cb8d67b178996c8c94567b529618075#78d7d0a41cb8d67b178996c8c94567b529618075"
 dependencies = [
  "culvert",
  "display-types",
