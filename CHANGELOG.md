@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Breaking changes
 
 - **Requires spiritlevel 0.4** (the requirement was `0.3`), and the `culvert-async` feature
