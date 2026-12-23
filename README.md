@@ -282,8 +282,10 @@ of its own named like five of the trait's (`read_tmds_config`, `write_tmds_confi
 picks over the trait's: call the trait's as `TmdsScdc::read_tmds_config(&mut scdc)`. In
 code generic over `T: SendScdcTransport` that names `Scdc<T>`, the futures are `Send`
 already. Code bounded by `S: SendTmdsScdc` cannot take `Scdc<T>` itself; it takes
-culvert-async's `SendScdc<T>`, or a borrow of it, which is also plumbob-async's
-`SendScdcClient`, so one client serves both.
+culvert-async's `SendScdc<T>`, or a borrow of it. With culvert-async's `plumbob-async`
+feature it is also plumbob-async's `SendScdcClient`, so one client serves both; this crate
+does not enable that feature, so name it on your own culvert-async dependency
+(`cargo add culvert-async --features plumbob-async`).
 
 ## Features
 

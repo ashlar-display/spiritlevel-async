@@ -21,7 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HF-VSDB.
 - With the `culvert-async` feature, `SendTmdsScdc` for culvert-async's `SendScdc<T>` and a
   borrow of it, and `SendScdc` re-exported: code bounded by the `Send` twins needs no
-  wrapper of its own, and one client serves FRL training and TMDS bring-up there.
+  wrapper of its own, and with culvert-async's `plumbob-async` feature, enabled by the
+  caller, one client serves FRL training and TMDS bring-up there.
 
 ### Internal
 

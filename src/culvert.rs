@@ -151,6 +151,7 @@ impl<T: ScdcTransport> TmdsScdc for &mut Scdc<T> {
 }
 
 /// culvert-async's client for code bounded by [`SendTmdsScdc`], which takes no `Scdc<T>`.
+/// With culvert-async's `plumbob-async` feature, which this crate does not enable,
 /// `SendScdc<T>` is also plumbob-async's `SendScdcClient`, so one client serves FRL training
 /// and TMDS bring-up there. Each method is `Scdc<T>`'s [`TmdsScdc`] one.
 impl<T: SendScdcTransport> SendTmdsScdc for SendScdc<T> {

@@ -308,7 +308,9 @@ of this crate's: one wrapper around its client serves FRL training (plumbob-asyn
 `SendScdcClient`) and TMDS bring-up alike, where two crates each defining their own would
 give a caller two types for one client, of which no value implements both twins. This
 crate implements `SendTmdsScdc` for `SendScdc<T>` and `&mut SendScdc<T>`, over a
-`SendScdcTransport`, each method `Scdc<T>`'s.
+`SendScdcTransport`, each method `Scdc<T>`'s. `SendScdc<T>` is plumbob-async's client only
+with culvert-async's `plumbob-async` feature, which the caller enables on its own
+culvert-async dependency: this crate's `culvert-async` feature does not.
 
 ---
 
