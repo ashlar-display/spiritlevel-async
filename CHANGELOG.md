@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Requires spiritlevel 0.4** (the requirement was `0.3`), and the `culvert-async` feature
+  requires culvert-async 0.6 (was `0.5`).
+
 ### Added
 
 - `ForumBlocks`, re-exported from spiritlevel, and with it the sink facts from both HDMI

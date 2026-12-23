@@ -12,15 +12,6 @@ keywords = ["ashlar", "hdmi", "no-std", "tmds", "async"]
 categories = ["hardware-support", "embedded", "no-std", "no-std::no-alloc", "asynchronous"]
 include = ["src/**", "doc/**", "README.md", "CHANGELOG.md", "LICENSE"]
 
-# Until culvert's, culvert-async's and spiritlevel's next releases: `ForumBlocks`, and the
-# culvert both bring-ups are compared on. This crate's release is held with theirs (stack
-# board, plumbob-poll-timing). The culverts' plumbob patches are not repeated here, as this
-# crate turns neither plumbob feature on.
-[patch.crates-io]
-culvert = { git = "https://github.com/ashlar-display/culvert", rev = "6437384faa2e3f7e5f9766600970d74c59293e0e" }
-culvert-async = { git = "https://github.com/ashlar-display/culvert-async", rev = "ccf31b1d149088f5e260856b9b8b87d58485c61e" }
-spiritlevel = { git = "https://github.com/ashlar-display/spiritlevel", rev = "12b6167390bef50ffae8fbf2464093ae36eb48e7" }
-
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]
@@ -31,14 +22,14 @@ display-types = ["spiritlevel/display-types"]
 culvert-async = ["dep:culvert-async", "spiritlevel/culvert"]
 
 [dependencies]
-spiritlevel = { version = "0.3", default-features = false }
+spiritlevel = { version = "0.4", default-features = false }
 hdmi-hal-async = { version = "0.5", default-features = false }
-culvert-async = { version = "0.5", default-features = false, optional = true }
+culvert-async = { version = "0.6", default-features = false, optional = true }
 
 # The tests that sync and async bring-up agree (tests/simulated_sink.rs, culvert-async
 # feature) run both drivers against maquette's simulated sink, with culvert's register names.
 [dev-dependencies]
-culvert = { version = "0.5", default-features = false }
+culvert = { version = "0.6", default-features = false }
 maquette = { version = "0.2", features = ["async", "std"] }
 
 [lints.rust]
