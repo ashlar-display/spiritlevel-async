@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Requires spiritlevel 0.4** (the requirement was `0.3`), and the `culvert-async` feature
+  requires culvert-async 0.6 (was `0.5`).
+
 ### Added
 
 - `ForumBlocks`, re-exported from spiritlevel, and with it the sink facts from both HDMI
@@ -14,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `from_hdmi_forum_with`. A sink may declare its capabilities in either block, so
   `SinkTmdsFacts::from` on the HF-SCDB alone reports no SCDC for a sink with only an
   HF-VSDB.
+- With the `culvert-async` feature, `SendTmdsScdc` for culvert-async's `SendScdc<T>` and a
+  borrow of it, and `SendScdc` re-exported: code bounded by the `Send` twins needs no
+  wrapper of its own, and with culvert-async's `plumbob-async` feature, enabled by the
+  caller, one client serves FRL training and TMDS bring-up there.
 
 ### Internal
 

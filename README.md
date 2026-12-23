@@ -281,17 +281,18 @@ of its own named like five of the trait's (`read_tmds_config`, `write_tmds_confi
 `update_tmds_config`, `read_sink_version`, `write_source_version`), which a method call
 picks over the trait's: call the trait's as `TmdsScdc::read_tmds_config(&mut scdc)`. In
 code generic over `T: SendScdcTransport` that names `Scdc<T>`, the futures are `Send`
-already. Code bounded
-by `S: SendTmdsScdc` cannot take `Scdc<T>` itself; until culvert-async's planned `Send`
-wrapper is supported (see the [roadmap](doc/roadmap.md)), it wraps the client in a local
-type that implements `SendTmdsScdc` by forwarding to `Scdc<T>`.
+already. Code bounded by `S: SendTmdsScdc` cannot take `Scdc<T>` itself; it takes
+culvert-async's `SendScdc<T>`, or a borrow of it. With culvert-async's `plumbob-async`
+feature it is also plumbob-async's `SendScdcClient`, so one client serves both; this crate
+does not enable that feature, so name it on your own culvert-async dependency
+(`cargo add culvert-async --features plumbob-async`).
 
 ## Features
 
 | Feature | Default | Description |
 |---------|---------|-------------|
 | `display-types` | yes | spiritlevel's sink facts from display-types' `HdmiForumSinkCap`: `SinkTmdsFacts::from_hdmi_forum` for the sink's two HDMI Forum blocks (pass both: a sink may declare its capabilities in either), with `ForumBlocks` for a sink that has both, and `From` conversions for one |
-| `culvert-async` | no | `TmdsScdc` for [culvert-async](https://github.com/ashlar-display/culvert-async)'s client and a borrow of it, and culvert-async's types re-exported |
+| `culvert-async` | no | `TmdsScdc` for [culvert-async](https://github.com/ashlar-display/culvert-async)'s client and a borrow of it, `SendTmdsScdc` for its `SendScdc` and a borrow of it, and culvert-async's types re-exported |
 
 ## `no_std` builds
 

@@ -36,7 +36,7 @@ The crate suits cooperative async runtimes on embedded targets (embassy) and OS 
   each in a plain and a `_with_events` form.
 - **The culvert-async adapter** (`culvert-async` feature): `TmdsScdc` for
   [culvert-async](https://github.com/ashlar-display/culvert-async)'s SCDC client and for a
-  borrow of it.
+  borrow of it, and `SendTmdsScdc` for its `SendScdc` and a borrow of it.
 - **Re-exports** of spiritlevel's link parameters, settings, outcomes and events, and of the
   hdmi-hal-async traits and types the API uses, so a caller has one import path.
 
@@ -303,14 +303,14 @@ The compile-time test covers both.
 
 **Code bounded by `S: SendTmdsScdc`** (an orchestrator generic over its SCDC
 implementation, for example) accepts no plain `TmdsScdc` such as `Scdc<T>`, so it needs a
-client type that implements the twin. That type is culvert-async's to define, not this
-crate's: one wrapper around its client is to serve FRL training (plumbob-async's
-`SendScdcClient`) and TMDS bring-up alike, and two crates each defining their own would give
-a caller two types for one client, of which no value implements both twins. culvert-async
-plans that wrapper (`SendScdc<T>`, see its roadmap); once it ships, this crate implements
-`SendTmdsScdc` for it, an additive release. Until then, such code wraps the client in a
-local type that implements `SendTmdsScdc` over a `SendScdcTransport` by forwarding each
-method to `Scdc<T>`'s implementation.
+client type that implements the twin. That type is culvert-async's `SendScdc<T>`, not one
+of this crate's: one wrapper around its client serves FRL training (plumbob-async's
+`SendScdcClient`) and TMDS bring-up alike, where two crates each defining their own would
+give a caller two types for one client, of which no value implements both twins. This
+crate implements `SendTmdsScdc` for `SendScdc<T>` and `&mut SendScdc<T>`, over a
+`SendScdcTransport`, each method `Scdc<T>`'s. `SendScdc<T>` is plumbob-async's client only
+with culvert-async's `plumbob-async` feature, which the caller enables on its own
+culvert-async dependency: this crate's `culvert-async` feature does not.
 
 ---
 
@@ -392,7 +392,9 @@ pub use hdmi_hal_async::{ColorBitDepth, ColorFormat};
 #[cfg(feature = "culvert-async")]
 pub use spiritlevel::CulvertError;
 #[cfg(feature = "culvert-async")]
-pub use culvert_async::{ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdcTransport};
+pub use culvert_async::{
+    ProtocolError, Scdc, ScdcError, ScdcTransport, SendScdc, SendScdcTransport,
+};
 ```
 
 A test names each through the crate root, so a re-export that goes missing fails to
