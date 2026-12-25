@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The README's "Verifying releases" says how releases were published**, where it still
+  described the first release and trusted publishing as yet to happen.
+
 ## [0.3.0] - 2026-12-23
 
 ### Breaking changes

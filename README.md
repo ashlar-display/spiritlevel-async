@@ -336,15 +336,13 @@ gh attestation verify spiritlevel-async-X.Y.Z.crate --repo ashlar-display/spirit
 The attested `.crate` is attached to each
 [GitHub release](https://github.com/ashlar-display/spiritlevel-async/releases).
 
-The first release, 0.1.0, is uploaded by the publish workflow with a crates.io API token
-scoped to publishing this new crate, because trusted publishing can only be set up for a
-crate already on crates.io; the token is revoked afterwards. Later releases are uploaded
-through crates.io
+0.1.0 was uploaded by the publish workflow with a crates.io API token scoped to publishing
+this new crate, because trusted publishing can only be set up for a crate already on
+crates.io; the token was revoked afterwards. Later releases are uploaded through crates.io
 [trusted publishing](https://rust-lang.github.io/rfcs/3691-trusted-publishing-cratesio.html):
 the publish workflow obtains a short-lived token via OpenID Connect instead of using a
-stored API token. Once trusted publishing is set up, the crate is switched to trusted
-publishing only, so that crates.io rejects uploads made with an API token for it; the badge
-above shows whether that setting is on. Each version's publishing details, including
+stored API token. crates.io rejects uploads made with an API token for this crate; the
+badge above shows that this setting is on. Each version's publishing details, including
 the workflow run and commit, are available from the crates.io API:
 
 ```sh
