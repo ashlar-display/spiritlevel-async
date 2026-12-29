@@ -37,8 +37,7 @@ dependencies = [
 [[package]]
 name = "display-types"
 version = "0.8.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8c1395c0573b9aeb501f48de066c86a5a347fd0530813f9086e08d17ecd6f07e"
+source = "git+https://github.com/ashlar-display/display-types?rev=8da50e77077de43712ae5cd73bd9186a3487b2f8#8da50e77077de43712ae5cd73bd9186a3487b2f8"
 dependencies = [
  "bitflags",
 ]
@@ -46,8 +45,7 @@ dependencies = [
 [[package]]
 name = "hdmi-hal"
 version = "0.8.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fe6a7fc479c5c14f8702d8caf273dfb310dc7d51555ad82f20087861774eb0b3"
+source = "git+https://github.com/ashlar-display/hdmi-hal?rev=4bab7d980d8be32c1c30f7135320aacdee4403aa#4bab7d980d8be32c1c30f7135320aacdee4403aa"
 dependencies = [
  "display-types",
 ]
@@ -55,8 +53,7 @@ dependencies = [
 [[package]]
 name = "hdmi-hal-async"
 version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2909e79a0128d31181ba9480992b71994659a3ed5c1b42316be202cf256b6a54"
+source = "git+https://github.com/ashlar-display/hdmi-hal-async?rev=27843759e925eaf64f7995c68de8037b6559ca41#27843759e925eaf64f7995c68de8037b6559ca41"
 dependencies = [
  "display-types",
  "hdmi-hal",
@@ -76,8 +73,7 @@ dependencies = [
 [[package]]
 name = "spiritlevel"
 version = "0.4.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b05c4343729c3ff0fa6afa7cfc3d7f8c8e6530c936ce14d726ca4bdd98ddce86"
+source = "git+https://github.com/ashlar-display/spiritlevel?rev=1bd26b6734c541dc9cd27d013ad0027f0b71401c#1bd26b6734c541dc9cd27d013ad0027f0b71401c"
 dependencies = [
  "culvert",
  "display-types",
