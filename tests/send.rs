@@ -91,11 +91,12 @@ use spiritlevel_async::{
     TornDown,
     UpdateError,
     Warnings,
+    tmds_character_rate_khz,
 };
 
 #[cfg(feature = "display-types")]
-#[allow(unused_imports, reason = "imported to prove the re-export exists")]
-use spiritlevel_async::HdmiForumSinkCap;
+#[allow(unused_imports, reason = "imported to prove the re-exports exist")]
+use spiritlevel_async::{ForumBlocks, HdmiForumSinkCap};
 
 #[cfg(feature = "culvert-async")]
 #[allow(unused_imports, reason = "imported to prove the re-exports exist")]

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **hdmi-hal's `TmdsVideo` has no `character_rate_khz` any more.** `tmds_character_rate_khz`,
+  re-exported here beside `TmdsVideo`, gives the same rate: replace `video.character_rate_khz()`
+  by `tmds_character_rate_khz(video.pixel_clock_khz, video.color_format, video.color_depth)`.
+
+### Changed
+
+- `ForumBlocks` is display-types' type, re-exported through spiritlevel from the same path with
+  the same variants. What each rule gives is documented on `SinkTmdsFacts::from_hdmi_forum_with`.
+
 ### Fixed
 
 - **The README's "Verifying releases" says how releases were published**, where it still

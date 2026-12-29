@@ -93,6 +93,9 @@ pub use spiritlevel::{ForumBlocks, HdmiForumSinkCap};
 // `Send` twin, and the colour depth and format a `TmdsVideo` carries.
 pub use hdmi_hal_async::cancel::{Cancel, NoCancel};
 pub use hdmi_hal_async::ddc::{DdcError, DdcErrorKind, NoAcknowledgeSource};
+/// Re-exported from hdmi-hal-async: a [`TmdsVideo`]'s TMDS character rate, the rate
+/// [`TmdsLinkParams::choose`] takes.
+pub use hdmi_hal_async::phy::tmds_character_rate_khz;
 pub use hdmi_hal_async::phy::{
     SendTmdsPhy, TmdsPhy, TmdsPhyCapabilities, TmdsPhyConfig, TmdsVideo,
 };

@@ -47,7 +47,7 @@ the example; on hardware, the executor awaits it:
 use spiritlevel_async::{
     BringUpConfig, BringUpOutcome, Cancel, CheckResult, Clock, ColorBitDepth, ColorFormat,
     Delay, SinkPresence, SinkTmdsFacts, SourceTmdsFacts, TearDownConfig, TmdsLink,
-    TmdsLinkParams, TmdsPhy, TmdsPolicy, TmdsScdc, TmdsVideo,
+    TmdsLinkParams, TmdsPhy, TmdsPolicy, TmdsScdc, TmdsVideo, tmds_character_rate_khz,
 };
 # use core::cell::Cell;
 # use core::sync::atomic::AtomicBool;
@@ -77,7 +77,9 @@ async fn show<S: TmdsScdc, P: TmdsPhy, K: Clock, D: Delay, X: Cancel>(
 ) -> Shown {
     // The link is chosen for the rate the video gives; bring-up refuses any other.
     let video = TmdsVideo::new(594_000, ColorBitDepth::Depth8, ColorFormat::Rgb444);
-    let Some(rate_khz) = video.character_rate_khz() else {
+    let Some(rate_khz) =
+        tmds_character_rate_khz(video.pixel_clock_khz, video.color_format, video.color_depth)
+    else {
         return Shown::Unsupported; // a video TMDS cannot carry
     };
     let source = SourceTmdsFacts::from(&tmds.phy().capabilities());

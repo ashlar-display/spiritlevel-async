@@ -385,6 +385,7 @@ pub use spiritlevel::{ForumBlocks, HdmiForumSinkCap};
 
 pub use hdmi_hal_async::cancel::{Cancel, NoCancel};
 pub use hdmi_hal_async::ddc::{DdcError, DdcErrorKind, NoAcknowledgeSource};
+pub use hdmi_hal_async::phy::tmds_character_rate_khz;
 pub use hdmi_hal_async::phy::{SendTmdsPhy, TmdsPhy, TmdsPhyCapabilities, TmdsPhyConfig, TmdsVideo};
 pub use hdmi_hal_async::time::{Clock, Delay, SendDelay, Timestamp};
 pub use hdmi_hal_async::{ColorBitDepth, ColorFormat};
